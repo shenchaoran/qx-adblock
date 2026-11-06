@@ -4,7 +4,7 @@
   "scripts": {
     "gh:ddgksf2013/Scripts:amdc.js": {"action": "keep", "note": "可读；只读 User-Agent，用于让阿里系 App 的 httpdns 调度失效"},
     "gh:ddgksf2013/Scripts:dict.js": {"action": "keep", "note": "可读；返回空对象 {}"},
-    "site:scripts/bilibili.ads.js":  {"action": "keep", "note": "可读；只改响应体（伪装大会员的 myinfo/mine 规则已删除）"},
+    "site:scripts/bilibili.ads.js":  {"action": "replace", "with": "bilibili.ads.js",    "note": "原版压缩未混淆，15 个分支；本仓库只路由其中 5 类请求，改写为只含这 5 个分支的可读版，与原版逐项对比一致（tests/bilibili.test.js）"},
 
     "site:scripts/zhihu.ads.js":   {"action": "replace", "with": "zhihu.ads.js",       "note": "商业混淆器加密；解码后发现含伪装会员、伪造盐值、注入 TG 链接，改用自写可读版"},
     "site:scripts/redbook.ads.js": {"action": "replace", "with": "xiaohongshu.ads.js", "note": "商业混淆器加密，内置 $task.fetch/$httpClient 网络库并读写持久化存储；改用自写可读版"},

@@ -14,7 +14,9 @@ python3 tools/build.py audit >/dev/null || { python3 tools/build.py audit; echo 
 
 # 自写脚本的离线测试（需要 node）
 if command -v node >/dev/null; then
-  node tests/zhihu.test.js >/dev/null || { node tests/zhihu.test.js; echo "知乎测试未通过，已中止"; exit 1; }
+  for t in tests/*.test.js; do
+    node "$t" >/dev/null || { node "$t"; echo "$t 未通过，已中止"; exit 1; }
+  done
 fi
 
 # 防止把 CA 私钥提交进仓库
