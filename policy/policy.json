@@ -4,6 +4,7 @@
   "scripts": {
     "gh:ddgksf2013/Scripts:amdc.js": {"action": "keep", "note": "可读；只读 User-Agent，用于让阿里系 App 的 httpdns 调度失效"},
     "gh:ddgksf2013/Scripts:dict.js": {"action": "keep", "note": "可读；返回空对象 {}"},
+    "gh:fmz200/wool_scripts:Scripts/maimai/maimai_ads.js": {"action": "replace", "with": "maimai.ads.js", "note": "原版可读未混淆，只读 URL 和响应体、无网络与存储；但没有异常保护（非 JSON 时抛异常、请求挂起）且写死接口版本。改写为带容错、版本无关的可读版，与原版逐项对比一致（tests/maimai.test.js）"},
     "site:scripts/bilibili.ads.js":  {"action": "replace", "with": "bilibili.ads.js",    "note": "原版压缩未混淆，15 个分支；本仓库只路由其中 5 类请求，改写为只含这 5 个分支的可读版，与原版逐项对比一致（tests/bilibili.test.js）"},
 
     "site:scripts/zhihu.ads.js":   {"action": "replace", "with": "zhihu.ads.js",       "note": "商业混淆器加密；解码后发现含伪装会员、伪造盐值、注入 TG 链接，改用自写可读版"},
@@ -13,6 +14,13 @@
   },
 
   "rule_notes": [
+    {"match": "open.taou.com/maimai/launch_ad",                             "note": "开屏广告"},
+    {"match": "api.taou.com/sdk/global/splash_ad",                          "note": "开屏广告（SDK）"},
+    {"match": "maimai/adshow",                                              "note": "开屏广告、职位页横幅"},
+    {"match": "maimai/pay/v5/check_gift",                                   "note": "赠送礼物横幅"},
+    {"match": "query_flow_cards",                                           "note": "帖子文末推广卡片"},
+    {"match": "detail_recommend_feeds",                                     "note": "帖子末尾「看过此贴的用户也在看」"},
+    {"match": "focus_feed",                                                 "note": "信息流与评论区广告卡片"},
     {"match": "res.xiaojukeji.com/resapi/activity/mget",                    "note": "活动弹窗"},
     {"match": "res.xiaojukeji.com/resapi/activity/get",                     "note": "开屏广告预加载与通知"},
     {"match": "freshippo.com",                                              "note": "首页弹窗与开屏"},
@@ -72,16 +80,19 @@
         "携程":     "ma-adx\\.ctrip\\.com",
         "神州租车": "apiproxy\\.zuche\\.com",
         "马蜂窝":   "mapi\\.mafengwo\\.cn",
-        "两步路":   "helper\\.2bulu\\.com"
+        "两步路":   "helper\\.2bulu\\.com",
+        "脉脉":     "open\\.taou\\.com/maimai/launch_ad|api\\.taou\\.com/sdk/global/splash_ad"
       },
       "hostname": [
         "res.xiaojukeji.com", "acs-m.freshippo.com", "homefront.qunar.com", "client.qunar.com",
-        "ma-adx.ctrip.com", "apiproxy.zuche.com", "mapi.mafengwo.cn", "helper.2bulu.com"
+        "ma-adx.ctrip.com", "apiproxy.zuche.com", "mapi.mafengwo.cn", "helper.2bulu.com",
+        "open.taou.com", "api.taou.com"
       ],
       "host_apps": {
         "res.xiaojukeji.com": "滴滴", "acs-m.freshippo.com": "盒马", "homefront.qunar.com": "去哪儿",
         "client.qunar.com": "去哪儿", "ma-adx.ctrip.com": "携程", "apiproxy.zuche.com": "神州租车",
-        "mapi.mafengwo.cn": "马蜂窝", "helper.2bulu.com": "两步路"
+        "mapi.mafengwo.cn": "马蜂窝", "helper.2bulu.com": "两步路",
+        "open.taou.com": "脉脉（主接口）", "api.taou.com": "脉脉（开屏 SDK 接口）"
       }
     },
     "Zhihu": {
@@ -108,6 +119,9 @@
       "drop_if_contains": ["note\\/video\\/save", "note\\/live_photo\\/save", "note\\/redtube", "note\\/(tab|video)feed", "note\\/tabfeed", "note\\/videofeed", "note\\/feed\\?", "note\\/imagefeed", "search\\/hot_list", "search\\/hint", "search\\/trending", "comment\\/list"]
     },
     "Amap":   {"app": "高德地图"},
-    "Goofish": {"app": "闲鱼"}
+    "Goofish": {"app": "闲鱼"},
+    "Maimai":  {"app": "脉脉",
+                "host_apps": {"open.taou.com": "脉脉（主接口：登录、消息、信息流都走这里）",
+                              "h3.open.taou.com": "脉脉（主接口的 HTTP/3 域名）"}}
   }
 }

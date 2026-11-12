@@ -12,8 +12,8 @@
 
 | App | 方式 | 说明 |
 |---|---|---|
-| 哔哩哔哩、知乎、小红书、高德地图、闲鱼 | 重写（解密） | 每个 App 一个重写文件；知乎、小红书用自写的可读脚本 |
-| 滴滴、盒马、去哪儿、携程、神州租车、马蜂窝、两步路 | 重写（解密） | 来自「去开屏」重写，只留这几个 App 的开屏规则，共 9 条 |
+| 哔哩哔哩、知乎、小红书、高德地图、闲鱼、脉脉 | 重写（解密） | 每个 App 一个重写文件；知乎、小红书、哔哩哔哩、脉脉用自写的可读脚本 |
+| 滴滴、盒马、去哪儿、携程、神州租车、马蜂窝、两步路、脉脉 | 重写（解密） | 来自「去开屏」重写，只留这几个 App 的开屏规则，共 11 条 |
 | 淘宝、京东、拼多多、美团、大众点评 | 只靠域名黑名单 | 它们的开屏接口和登录、下单是同一个主网关，不解密，所以开屏广告可能去不干净 |
 | QQ 音乐、哈啰、一嗨租车 | 只靠域名黑名单 | 上游没有这几个 App 的规则 |
 | 其他所有 App | 只靠域名黑名单 | `AdvertisingLite` 约 3.8 万条，只按域名拦截，不解密 |
@@ -32,7 +32,7 @@ policy/
 upstream/               上游原始快照（只读，用于对比审查）及 LOCK.json（sha256）
 custom/                 自写的可读脚本（替换掉原来的混淆脚本）
 docs/RULES.md           分流 / 重写 / MitM 的逐项说明：每条属于哪个 App、做什么（生成）
-tests/*.test.js         离线测试（知乎、哔哩哔哩）：规则匹配 + 与上游原版脚本对比 + 容错
+tests/*.test.js         离线测试（知乎、哔哩哔哩、脉脉）：规则匹配 + 与上游原版脚本对比 + 容错
 scripts/  filter/  rewrite/   构建产物，QX 实际加载的就是这些
 tools/
   build.py              bump / sync / audit / assets / rewrites / profile
@@ -99,6 +99,7 @@ GitHub raw 在不走代理时经常连不上，所以默认用 jsDelivr；想换
 ```bash
 node tests/zhihu.test.js       # 不需要手机；release.sh 发布前会自动跑全部测试
 node tests/bilibili.test.js
+node tests/maimai.test.js
 ```
 
 测试的数据是按脚本读取的字段构造的，不是真实响应：能证明逻辑正确、与原版等价，不能证明 App 当前的接口仍是这个结构。
@@ -126,7 +127,7 @@ git push origin main
 | 删除 | 资源解析器、BoxJs、节点订阅（免费机场）、IP 纯净度 / 流媒体查询任务 | 不是去广告所需；免费节点能看到全部流量，解析器能改写所有远程资源 |
 | 删除 | 微博、网易云、彩云天气、百度网盘、Spotify、YouTube、微信解锁 URL、Safari 搜索、豆瓣、Google 重定向 | 不在需要处理的 App 清单里，或不是去广告 |
 | 白名单 | 「去开屏」重写 498 条规则只留 9 条 | 其余约 300 个 App 你没装，不需要解密它们的域名 |
-| 替换 | 知乎 `zhihu.ads.js`、小红书 `redbook.ads.js`、哔哩哔哩 `bilibili.ads.js` | 混淆加密。解码后发现知乎脚本含伪装会员、伪造盐值、往 App 里注入作者 TG 链接；小红书脚本内置可联网的 Env 库并读写持久化存储。已改写为只去广告的可读版（`custom/`）。B 站原版未混淆但压缩，只保留本仓库实际路由的 5 个分支并改写为可读版，与原版逐项对比一致 |
+| 替换 | 知乎 `zhihu.ads.js`、小红书 `redbook.ads.js`、哔哩哔哩 `bilibili.ads.js`、脉脉 `maimai_ads.js` | 混淆加密。解码后发现知乎脚本含伪装会员、伪造盐值、往 App 里注入作者 TG 链接；小红书脚本内置可联网的 Env 库并读写持久化存储。已改写为只去广告的可读版（`custom/`）。B 站原版未混淆但压缩，只保留本仓库实际路由的 5 个分支并改写为可读版，与原版逐项对比一致。脉脉原版（fmz200/wool_scripts @009b501a）可读、无网络和存储，但缺少异常保护且写死接口版本，改写为带容错的可读版 |
 | 不解密 | 淘宝、京东、拼多多、美团、大众点评 | 主网关同时承载登录和下单，解密等于让重写看到登录凭证和订单 |
 | 全局排除 | `policy/mitm-deny.txt`（银行、券商、支付、政务、车机、摄像头等） | 防止以后某个重写夹带敏感域名 |
 | 修正 | `skip_validating_cert = false` | 解密后转发时仍校验真实服务器证书 |
@@ -134,6 +135,8 @@ git push origin main
 
 ### 仍会被解密的域名
 
-`api.zhihu.com`、`www.zhihu.com`、`app.bilibili.com`、`*.xiaohongshu.com`、高德 5 个、闲鱼 2 个（`acs.m.goofish.com`、`g-acs.m.goofish.com`），以及滴滴 / 盒马 / 去哪儿 / 携程 / 神州租车 / 马蜂窝 / 两步路共 8 个。
+`api.zhihu.com`、`www.zhihu.com`、`app.bilibili.com`、`*.xiaohongshu.com`、高德 5 个、闲鱼 2 个（`acs.m.goofish.com`、`g-acs.m.goofish.com`），脉脉 3 个（`open.taou.com`、`h3.open.taou.com`、`api.taou.com`），以及滴滴 / 盒马 / 去哪儿 / 携程 / 神州租车 / 马蜂窝 / 两步路共 8 个。
+
+脉脉的 `open.taou.com` 是它的主接口，登录、私信、信息流都走这里；和知乎的 `api.zhihu.com` 一样，解密后明文会经过 QX，但只有拦截规则和本仓库的可读脚本会处理它。
 
 其中闲鱼（`acs.m.goofish.com`）和盒马（`acs-m.freshippo.com`）与淘宝同属阿里 mtop 网关，也会承载登录态和订单。它们的规则是 reject 和 jq 字段删除；闲鱼另有一条 `amdc.js`，只读 User-Agent 并返回固定值，不读 Cookie、不发请求。如果你也不想解密，把这两个域名加进 `policy/mitm-deny.txt` 重新发布即可。

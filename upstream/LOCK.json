@@ -29,6 +29,16 @@
     "sha256": "cb80f9bcc73f21bb2a61650db6c203faf40373d97b99c752a07c113cd2c635a1",
     "url": "https://raw.githubusercontent.com/ddgksf2013/Scripts/0cddbb6bc31344315afba773ebb4e7ce29f7fd8f/dict.js"
   },
+  "gh:fmz200/wool_scripts:QuantumultX/rewrite/split/partM/Maimai.snippet": {
+    "bytes": 1508,
+    "sha256": "8a04d7649cc154f7350448d36c7ba92bb25895712a4492802f13649af4ce414e",
+    "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/009b501adaebb3428461e91c98a17a556249e076/QuantumultX/rewrite/split/partM/Maimai.snippet"
+  },
+  "gh:fmz200/wool_scripts:Scripts/maimai/maimai_ads.js": {
+    "bytes": 861,
+    "sha256": "cdd9424de68aa4aad03ba5fda672ccf5e3d3344ee3886e72848bfb7b30977c28",
+    "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/009b501adaebb3428461e91c98a17a556249e076/Scripts/maimai/maimai_ads.js"
+  },
   "site:rewrite/BiliBiliAdsLite.conf": {
     "bytes": 1613,
     "sha256": "36fe0263f482d8df3a49c367eeedceaafb163022f394bed127f13dd319ec9bf9",

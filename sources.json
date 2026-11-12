@@ -12,16 +12,18 @@
     "ddgksf2013/Rewrite": {"branch": "master", "commit": "dc3ea2c1fb2db870676b26da24006083eb1d44d3"},
     "ddgksf2013/Scripts": {"branch": "master", "commit": "0cddbb6bc31344315afba773ebb4e7ce29f7fd8f"},
     "ddgksf2013/Filter":  {"branch": "master", "commit": "2a8984cbe694572e530bc240f26ca58d602366c9"},
-    "blackmatrix7/ios_rule_script": {"branch": "master", "commit": "0b6897dc17e0c513d25449c935a9694818e32f0c"}
+    "blackmatrix7/ios_rule_script": {"branch": "master", "commit": "0b6897dc17e0c513d25449c935a9694818e32f0c"},
+    "fmz200/wool_scripts": {"branch": "main", "commit": "009b501adaebb3428461e91c98a17a556249e076"}
   },
 
   "rewrites": [
-    {"id": "StartUpAds",  "tag": "去开屏（滴滴/盒马/去哪儿/携程/神州/马蜂窝/两步路）", "from": "site:rewrite/StartUpAds.conf"},
+    {"id": "StartUpAds",  "tag": "去开屏（滴滴/盒马/去哪儿/携程/神州/马蜂窝/两步路/脉脉）", "from": "site:rewrite/StartUpAds.conf"},
     {"id": "Zhihu",       "tag": "知乎",         "from": "site:scripts/zhihu.ads.js", "embedded": true},
     {"id": "Bilibili",    "tag": "哔哩哔哩",     "from": "site:rewrite/BiliBiliAdsLite.conf"},
     {"id": "XiaoHongShu", "tag": "小红书",       "from": "site:rewrite/XiaoHongShuAds.conf"},
     {"id": "Amap",        "tag": "高德地图",     "from": "gh:ddgksf2013/Rewrite:AdBlock/AmapAds.conf"},
-    {"id": "Goofish",     "tag": "闲鱼",         "from": "gh:ddgksf2013/Rewrite:AdBlock/GoofishAds.conf"}
+    {"id": "Goofish",     "tag": "闲鱼",         "from": "gh:ddgksf2013/Rewrite:AdBlock/GoofishAds.conf"},
+    {"id": "Maimai",      "tag": "脉脉",         "from": "gh:fmz200/wool_scripts:QuantumultX/rewrite/split/partM/Maimai.snippet"}
   ],
 
   "filters": [

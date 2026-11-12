@@ -81,9 +81,9 @@
 
 重写只对第 3 节列出的、被解密的域名生效。动作含义：返回空响应 = 直接回一个空的 200；返回空对象 = 回 `{}`；断开连接 = 直接拒绝。
 
-### 2.1 去开屏（滴滴/盒马/去哪儿/携程/神州/马蜂窝/两步路）（`rewrite/StartUpAds.conf`）
+### 2.1 去开屏（滴滴/盒马/去哪儿/携程/神州/马蜂窝/两步路/脉脉）（`rewrite/StartUpAds.conf`）
 
-作用的 App：滴滴、盒马、两步路、马蜂窝、去哪儿、神州租车、携程；9 条规则；解密 8 个域名。
+作用的 App：滴滴、盒马、两步路、马蜂窝、脉脉、去哪儿、神州租车、携程；11 条规则；解密 10 个域名。
 
 | App | 作用 | 动作 | 匹配（已省略协议头，缩略） |
 |---|---|---|---|
@@ -92,6 +92,8 @@
 | 盒马 | 首页弹窗与开屏 | 返回空响应 | `acs-m.freshippo.com/gw/mtop.wdk.render.querysinglepage` |
 | 两步路 | 开屏、弹窗、推广任务 | 返回空响应 | `helper.2bulu.com/(greenPea/queryTasks\|proSpecial/allData\|saveSplashF` |
 | 马蜂窝 | 开屏广告 | 返回空响应 | `mapi.mafengwo.cn/ad/get_launch_ad_list/v2` |
+| 脉脉 | 开屏广告 | 返回空响应 | `open.taou.com/maimai/launch_ad` |
+| 脉脉 | 开屏广告（SDK） | 返回空响应 | `api.taou.com/sdk/global/splash_ad` |
 | 去哪儿 | 开屏广告 | 返回空响应 | `homefront.qunar.com/front/splash/ad` |
 | 去哪儿 | 开屏广告 | 返回空响应 | `client.qunar.com/pitcher-proxy?qrt=p_splashAd` |
 | 神州租车 | 营销投放位（返回空对象） | 脚本改写响应（`dict.js`） | `apiproxy.zuche.com/resource/cardes/toufang/marketing` |
@@ -202,20 +204,34 @@
 | 闲鱼 | 商品底部推荐商品信息流AD | 删除 / 改写 JSON 字段 | `(g-)?acs.m.goofish.com/gw/mtop.taobao.idle.item.recommend` |
 | 闲鱼 | AMDC处理 | 脚本改写响应（`amdc.js`） | `^http://[a-zA-Z0-9_-]+(.[a-zA-Z0-9_-]+){1,4}(:\d+)?/amdc/mobileDispatc` |
 
+### 2.7 脉脉（`rewrite/Maimai.conf`）
+
+作用的 App：脉脉；5 条规则；解密 2 个域名。
+
+| App | 作用 | 动作 | 匹配（已省略协议头，缩略） |
+|---|---|---|---|
+| 脉脉 | 开屏广告、职位页横幅 | 返回空对象 {} | `(h3.)?open.taou.com/maimai/adshow?` |
+| 脉脉 | 赠送礼物横幅 | 返回空对象 {} | `(h3.)?open.taou.com/maimai/pay/v5/check_gift?` |
+| 脉脉 | 帖子文末推广卡片 | 返回空对象 {} | `(h3.)?open.taou.com/maimai/go_gossip_darwin/external/v2/query_flow_car` |
+| 脉脉 | 帖子末尾「看过此贴的用户也在看」 | 脚本改写响应（`maimai.ads.js`） | `(h3.)?open.taou.com/maimai/feed/v6/detail_recommend_feeds?` |
+| 脉脉 | 信息流与评论区广告卡片 | 脚本改写响应（`maimai.ads.js`） | `(h3.)?open.taou.com/maimai/(feed\|gossip)/v\d/(focus_feed\|gossip_deta` |
+
 ## 3. MitM（主机名）
 
 ### 3.1 作用：会被解密的域名（用来改写广告）
 
 | 域名 | App | 来自 |
 |---|---|---|
-| `res.xiaojukeji.com` | 滴滴 | 去开屏（滴滴/盒马/去哪儿/携程/神州/马蜂窝/两步路） |
-| `acs-m.freshippo.com` | 盒马 | 去开屏（滴滴/盒马/去哪儿/携程/神州/马蜂窝/两步路） |
-| `homefront.qunar.com` | 去哪儿 | 去开屏（滴滴/盒马/去哪儿/携程/神州/马蜂窝/两步路） |
-| `client.qunar.com` | 去哪儿 | 去开屏（滴滴/盒马/去哪儿/携程/神州/马蜂窝/两步路） |
-| `ma-adx.ctrip.com` | 携程 | 去开屏（滴滴/盒马/去哪儿/携程/神州/马蜂窝/两步路） |
-| `apiproxy.zuche.com` | 神州租车 | 去开屏（滴滴/盒马/去哪儿/携程/神州/马蜂窝/两步路） |
-| `mapi.mafengwo.cn` | 马蜂窝 | 去开屏（滴滴/盒马/去哪儿/携程/神州/马蜂窝/两步路） |
-| `helper.2bulu.com` | 两步路 | 去开屏（滴滴/盒马/去哪儿/携程/神州/马蜂窝/两步路） |
+| `res.xiaojukeji.com` | 滴滴 | 去开屏（滴滴/盒马/去哪儿/携程/神州/马蜂窝/两步路/脉脉） |
+| `acs-m.freshippo.com` | 盒马 | 去开屏（滴滴/盒马/去哪儿/携程/神州/马蜂窝/两步路/脉脉） |
+| `homefront.qunar.com` | 去哪儿 | 去开屏（滴滴/盒马/去哪儿/携程/神州/马蜂窝/两步路/脉脉） |
+| `client.qunar.com` | 去哪儿 | 去开屏（滴滴/盒马/去哪儿/携程/神州/马蜂窝/两步路/脉脉） |
+| `ma-adx.ctrip.com` | 携程 | 去开屏（滴滴/盒马/去哪儿/携程/神州/马蜂窝/两步路/脉脉） |
+| `apiproxy.zuche.com` | 神州租车 | 去开屏（滴滴/盒马/去哪儿/携程/神州/马蜂窝/两步路/脉脉） |
+| `mapi.mafengwo.cn` | 马蜂窝 | 去开屏（滴滴/盒马/去哪儿/携程/神州/马蜂窝/两步路/脉脉） |
+| `helper.2bulu.com` | 两步路 | 去开屏（滴滴/盒马/去哪儿/携程/神州/马蜂窝/两步路/脉脉） |
+| `open.taou.com` | 脉脉（主接口） | 去开屏（滴滴/盒马/去哪儿/携程/神州/马蜂窝/两步路/脉脉） |
+| `api.taou.com` | 脉脉（开屏 SDK 接口） | 去开屏（滴滴/盒马/去哪儿/携程/神州/马蜂窝/两步路/脉脉） |
 | `api.zhihu.com` | 知乎（接口） | 知乎 |
 | `www.zhihu.com` | 知乎（网页接口） | 知乎 |
 | `118.89.204.198` | 知乎（广告服务器 IP） | 知乎 |
@@ -230,6 +246,8 @@
 | `ai.amap.com` | 高德地图 | 高德地图 |
 | `acs.m.goofish.com` | 闲鱼 | 闲鱼 |
 | `g-acs.m.goofish.com` | 闲鱼 | 闲鱼 |
+| `open.taou.com` | 脉脉（主接口：登录、消息、信息流都走这里） | 脉脉 |
+| `h3.open.taou.com` | 脉脉（主接口的 HTTP/3 域名） | 脉脉 |
 
 ### 3.2 排除：永远不解密的域名（133 项）
 
