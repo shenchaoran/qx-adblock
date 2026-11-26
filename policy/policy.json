@@ -5,6 +5,7 @@
     "gh:ddgksf2013/Scripts:amdc.js": {"action": "keep", "note": "可读；只读 User-Agent，用于让阿里系 App 的 httpdns 调度失效"},
     "gh:ddgksf2013/Scripts:dict.js": {"action": "keep", "note": "可读；返回空对象 {}"},
     "gh:fmz200/wool_scripts:Scripts/maimai/maimai_ads.js": {"action": "replace", "with": "maimai.ads.js", "note": "原版可读未混淆，只读 URL 和响应体、无网络与存储；但没有异常保护（非 JSON 时抛异常、请求挂起）且写死接口版本。改写为带容错、版本无关的可读版，与原版逐项对比一致（tests/maimai.test.js）"},
+    "gh:fmz200/wool_scripts:Scripts/zhihu/zhihu.js": {"action": "replace", "with": "zhihu.fmz.js", "note": "原版可读未混淆，只读 URL 和响应体；但没有异常保护（market_card 分支引用未定义变量会抛异常、请求挂起）且会连带过滤付费内容。改写为带容错的可读版，只保留被收录规则路由的分支、不过滤付费内容（tests/zhihu-fmz.test.js）"},
     "site:scripts/bilibili.ads.js":  {"action": "replace", "with": "bilibili.ads.js",    "note": "原版压缩未混淆，15 个分支；本仓库只路由其中 5 类请求，改写为只含这 5 个分支的可读版，与原版逐项对比一致（tests/bilibili.test.js）"},
 
     "site:scripts/zhihu.ads.js":   {"action": "replace", "with": "zhihu.ads.js",       "note": "商业混淆器加密；解码后发现含伪装会员、伪造盐值、注入 TG 链接，改用自写可读版"},
@@ -39,6 +40,20 @@
     {"match": "brand/question",                                           "note": "品牌提问广告"},
     {"match": "ad-style-service/request",                                 "note": "广告样式服务"},
     {"match": "api.zhihu.com/next-render",                                "note": "回答页翻页去广告"},
+    {"match": "feed/render/tab/config",                                    "note": "首页二级标签精简（只留推荐类标签）"},
+    {"match": "moments_v3",                                                "note": "关注页「为您推荐」卡片"},
+    {"match": "topstory/hot-lists/total",                                  "note": "热榜排行榜「品牌甄选」"},
+    {"match": "next-(bff",                                                 "note": "回答页信息流去广告（BFF 接口）"},
+    {"match": "api.zhihu.com/questions/",                                  "note": "问题页回答列表去广告"},
+    {"match": "comment_v5",                                                "note": "评论区顶部的卡片广告"},
+    {"match": "prague/related_suggestion",                                 "note": "相关推荐（回答页底部）"},
+    {"match": "bazaar/float_window",                                       "note": "会员页弹窗"},
+    {"match": "www.zhihu.com/api/v4/search/related_queries",               "note": "搜索页相关搜索推广"},
+    {"match": "distribute/rhea",                                           "note": "网页推荐位广告"},
+    {"match": "www.zhihu.com/api/v4/hot_recommendation",                   "note": "网页热门推荐广告"},
+    {"match": "mcn/v2/linkcards",                                          "note": "网页 MCN 推广链接卡"},
+    {"match": "related-readings",                                          "note": "网页相关阅读推广"},
+    {"match": "zhuanlan.zhihu.com",                                        "note": "专栏文章页底部推荐"},
 
     {"match": "app.bilibili.com/x/v2/splash/show",                          "note": "开屏广告"},
     {"match": "app.bilibili.com/x/v2/splash/list",                          "note": "开屏广告列表"},
@@ -107,8 +122,24 @@
         "people/self", "unlimited/go/my_card", "bazaar\\/vip_tab", "user-credit", "appview\\/v2\\/answer",
         "search\\/recommend_query", "search/hot_search", "moments_v3", "moments\\/tab_v2", "moments\\/recent",
         "notifications\\/v\\d\\/count", "platforms\\/ios\\/config", "revisit\\/current_reading", "revisit\\/tag_config",
-        "profile\\/cards", "zhmore"
+        "profile\\/cards",         "zhmore"
       ]
+    },
+    "ZhihuExtra": {
+      "app": "知乎",
+      "hostname": ["api.zhihu.com", "www.zhihu.com", "zhuanlan.zhihu.com"],
+      "host_apps": {
+        "api.zhihu.com": "知乎（接口）", "www.zhihu.com": "知乎（网页接口）",
+        "zhuanlan.zhihu.com": "知乎（专栏文章页）"
+      },
+      "drop_if_contains": [
+        "commercial_api", "content-distribution-core", "ad-style-service", "me\\/guides",
+        "articles)\\/v2", "recommendations?", "everyone-seeing", "preset_words",
+        "moments\\/lastread", "my_card", "vip_tab", "recommend_query", "root\\/window",
+        "v5.1\\/topics", "platforms\\/ios\\/config", "m-cloud", "appcloud2\\.zhihu\\.com",
+        "link\\.zhihu\\.com", "zhstatic", "AVOS", "mqtt", "crash2", "v5\\.1\\/topics"
+      ],
+      "_doc": "fmz200 知乎规则的补充源，只保留主源（Zhihu）没有的广告位。删除项：与主源重复的规则（commercial_api 通配、bubble、开屏、me/guides、搜索词、everyone-seeing 走主源脚本、answers/articles v2 与 www recommendations 走主源 jsonjq/reject）；按既有决策继续不要的（会员卡片、会员页脚本、猜你想搜、ab 配置）；不新增解密面的（appcloud2/m-cloud/zhstatic/link 的规则及其 hostname）；不是广告的（mqtt 私信通道、crash2 崩溃上报、AVOS 统计 UA）。v5.1/topics 一并删除：只是相关话题推荐，收益低。注意 fmz 的 next-(bff|data|render) 与 questions 两条脚本规则覆盖面比主源宽，重叠部分由主源规则先生效，这里只补 next-bff 与 questions 的 answers/include 变体。"
     },
     "Bilibili": {
       "app": "哔哩哔哩",

@@ -13,12 +13,13 @@
     "ddgksf2013/Scripts": {"branch": "master", "commit": "0cddbb6bc31344315afba773ebb4e7ce29f7fd8f"},
     "ddgksf2013/Filter":  {"branch": "master", "commit": "2a8984cbe694572e530bc240f26ca58d602366c9"},
     "blackmatrix7/ios_rule_script": {"branch": "master", "commit": "0b6897dc17e0c513d25449c935a9694818e32f0c"},
-    "fmz200/wool_scripts": {"branch": "main", "commit": "009b501adaebb3428461e91c98a17a556249e076"}
+    "fmz200/wool_scripts": {"branch": "main", "commit": "f6bcc087e4da7ebef3c596be4a3c0fa406661564"}
   },
 
   "rewrites": [
     {"id": "StartUpAds",  "tag": "去开屏（滴滴/盒马/去哪儿/携程/神州/马蜂窝/两步路/脉脉）", "from": "site:rewrite/StartUpAds.conf"},
     {"id": "Zhihu",       "tag": "知乎",         "from": "site:scripts/zhihu.ads.js", "embedded": true},
+    {"id": "ZhihuExtra",  "tag": "知乎补充",     "from": "gh:fmz200/wool_scripts:QuantumultX/rewrite/split/partZ/Zhihu.snippet"},
     {"id": "Bilibili",    "tag": "哔哩哔哩",     "from": "site:rewrite/BiliBiliAdsLite.conf"},
     {"id": "XiaoHongShu", "tag": "小红书",       "from": "site:rewrite/XiaoHongShuAds.conf"},
     {"id": "Amap",        "tag": "高德地图",     "from": "gh:ddgksf2013/Rewrite:AdBlock/AmapAds.conf"},

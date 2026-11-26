@@ -48,8 +48,12 @@ function handle(body) {
     obj.data = obj.data.filter((item) => !isAdItem(item));
     obj.data.forEach((item, i) => { item.offset = i + 1; });
   } else if (/topstory\/hot-lists/.test(url) && obj.data && Array.isArray(obj.data.data)) {
-    // 热榜
-    obj.data.data = obj.data.data.filter((item) => !item.promotion_extra);
+    // 热榜：去掉带推广标记的条目，以及「大家都在看」里标「合作推广」的条目
+    obj.data.data = obj.data.data.filter((item) => {
+      if (item.promotion_extra) return false;
+      const text = item.target && item.target.metrics_area && item.target.metrics_area.text;
+      return !(typeof text === 'string' && text.includes('合作推广'));
+    });
   } else if (/next-data/.test(url) && obj.data && Array.isArray(obj.data.data)) {
     // 回答页信息流：只保留普通内容，并清空内容里的商品卡片
     obj.data.data = obj.data.data.filter((item) => item.resource_type === 'normal');

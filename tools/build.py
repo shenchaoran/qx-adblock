@@ -252,6 +252,9 @@ def parse_rewrite(src):
             continue
         head = line.split(",", 1)[0].strip().lower()
         if head in FILTER_TYPES and "," in line:
+            if any(s in line for s in cfg.get("drop_if_contains", [])):
+                stats["dropped_policy"] += 1
+                continue
             parts = [x.strip() for x in line.split(",")]
             if len(parts) >= 3 and parts[2].lower() in ("direct", "reject") and app_of(line, cfg) is not None:
                 filters.append((parts[0].lower(), parts[1], parts[2].lower(), rid))
@@ -445,7 +448,7 @@ def cmd_assets(_):
         for typ, val, pol, rid in parse_rewrite(src)[2]:
             app = rewrite_cfg(rid).get("app") or src["tag"]
             groups[pol].setdefault(app, [])
-            row = f"{typ}, {val}, {pol}"
+            row = f"{typ}, {val}, {pol}" + (", no-resolve" if typ in ("ip-cidr", "ip6-cidr") else "")
             if row not in groups[pol][app]:
                 groups[pol][app].append(row)
     for name, pol, desc in (("RewriteAllow", "direct", "重写作者要求直连的域名"),

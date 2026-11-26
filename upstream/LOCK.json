@@ -32,12 +32,22 @@
   "gh:fmz200/wool_scripts:QuantumultX/rewrite/split/partM/Maimai.snippet": {
     "bytes": 1508,
     "sha256": "8a04d7649cc154f7350448d36c7ba92bb25895712a4492802f13649af4ce414e",
-    "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/009b501adaebb3428461e91c98a17a556249e076/QuantumultX/rewrite/split/partM/Maimai.snippet"
+    "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/f6bcc087e4da7ebef3c596be4a3c0fa406661564/QuantumultX/rewrite/split/partM/Maimai.snippet"
+  },
+  "gh:fmz200/wool_scripts:QuantumultX/rewrite/split/partZ/Zhihu.snippet": {
+    "bytes": 5138,
+    "sha256": "bfd34d04d78b7958e43a596d1eea6b6a7951eb166b39413cc59b8c2d96b9d8bd",
+    "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/f6bcc087e4da7ebef3c596be4a3c0fa406661564/QuantumultX/rewrite/split/partZ/Zhihu.snippet"
   },
   "gh:fmz200/wool_scripts:Scripts/maimai/maimai_ads.js": {
     "bytes": 861,
     "sha256": "cdd9424de68aa4aad03ba5fda672ccf5e3d3344ee3886e72848bfb7b30977c28",
-    "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/009b501adaebb3428461e91c98a17a556249e076/Scripts/maimai/maimai_ads.js"
+    "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/f6bcc087e4da7ebef3c596be4a3c0fa406661564/Scripts/maimai/maimai_ads.js"
+  },
+  "gh:fmz200/wool_scripts:Scripts/zhihu/zhihu.js": {
+    "bytes": 7358,
+    "sha256": "544fd88207b9d7005bb5cf427a1994028f91a95a65fde3db72a501983bff99f4",
+    "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/f6bcc087e4da7ebef3c596be4a3c0fa406661564/Scripts/zhihu/zhihu.js"
   },
   "site:rewrite/BiliBiliAdsLite.conf": {
     "bytes": 1613,

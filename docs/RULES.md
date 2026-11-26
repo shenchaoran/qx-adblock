@@ -20,7 +20,7 @@
 | 重写附带直连 | 重写文件里要求直连的域名 | 1 | direct |
 | 误杀修正 | 把黑名单可能误拦的域名放行（Firebase 推送、谷歌更新、阿里统计、得到、B 站视频 CDN 等），直连 | 34 | direct |
 | 广告域名 | 广告 SDK、统计与追踪域名黑名单（blackmatrix7 精简版），对所有 App 生效，只按域名拦截、不解密 | 38065 | reject |
-| 重写附带拦截 | 重写文件里要求拦截的域名 | 1 | reject |
+| 重写附带拦截 | 重写文件里要求拦截的域名 | 6 | reject |
 
 顺序有意义：直连类排在拦截类之前，所以「误杀修正」能把被黑名单误拦的域名放行。
 
@@ -75,6 +75,11 @@
 
 | App | 类型 | 域名 |
 |---|---|---|
+| 知乎 | host | appcloud.zhihu.com |
+| 知乎 | host | appcloud2.in.zhihu.com |
+| 知乎 | host | sugar.zhihu.com |
+| 知乎 | ip-cidr | 118.89.204.198/32 |
+| 知乎 | ip6-cidr | 2402:4e00:1200:ed00:0:9089:6dac:96b6/128 |
 | 闲鱼 | host-suffix | iyes.youku.com |
 
 ## 2. 重写（rewrite_remote）
@@ -128,12 +133,32 @@
 | 知乎 | 问题回答列表 | 脚本改写响应（`zhihu.ads.js`） | `api.zhihu.com/(v4/)?questions/\d+/feeds` |
 | 知乎 | 消息页 | 脚本改写响应（`zhihu.ads.js`） | `api.zhihu.com/notifications/v3/(message\|timeline/entry/system_message` |
 | 知乎 | 首页右下角悬浮窗 | 断开连接 | `api.zhihu.com/commercial_api/app_float_layer` |
-| 知乎 | 回答页面相关搜索词 | 返回空对象 {} | `www.zhihu.com/api/v4/search/related_queries/answer/` |
+| 知乎 | 搜索页相关搜索推广 | 返回空对象 {} | `www.zhihu.com/api/v4/search/related_queries/answer/` |
 | 知乎 | 广告请求 | 返回空响应 | `^http://[a-zA-Z0-9_-]+(.[a-zA-Z0-9_-]+){1,4}(:\d+)?/v2/resolv` |
 | 知乎 | 首页左侧图标 | 返回空对象 {} | `api.zhihu.com/root/window` |
 | 知乎 | 回答页底部相关圈子及搜索词 | 删除 / 改写 JSON 字段 | `.*zhihu.com/(answers\|articles)/v\d` |
 
-### 2.3 哔哩哔哩（`rewrite/Bilibili.conf`）
+### 2.3 知乎补充（`rewrite/ZhihuExtra.conf`）
+
+作用的 App：知乎；13 条规则；解密 3 个域名。
+
+| App | 作用 | 动作 | 匹配（已省略协议头，缩略） |
+|---|---|---|---|
+| 知乎 | 首页二级标签精简（只留推荐类标签） | 脚本改写响应（`zhihu.fmz.js`） | `api.zhihu.com/feed/render/tab/config?` |
+| 知乎 | 关注页「为您推荐」卡片 | 脚本改写响应（`zhihu.fmz.js`） | `api.zhihu.com/(moments_v3\|topstory/hot-lists/total\|topstory/recommen` |
+| 知乎 | 会员页弹窗 | 返回空对象 {} | `api.zhihu.com/(bazaar/float_window\|market/popovers_v2)` |
+| 知乎 | 搜索页相关搜索推广 | 返回空对象 {} | `www.zhihu.com/api/v4/search/related_queries/(article\|answer)/\d+` |
+| 知乎 | 评论区顶部的卡片广告 | 返回空对象 {} | `api.zhihu.com/comment_v5/(articles\|answers)/\d+/list-headers` |
+| 知乎 | 回答页信息流去广告（BFF 接口） | 脚本改写响应（`zhihu.fmz.js`） | `api.zhihu.com/next-(bff\|data\|render)?` |
+| 知乎 | 相关推荐（回答页底部） | 返回空对象 {} | `api.zhihu.com/prague/related_suggestion_native/feed?` |
+| 知乎 | 问题页回答列表去广告 | 脚本改写响应（`zhihu.fmz.js`） | `api.zhihu.com/questions/\d+(/answers\|/feeds\|?include=)` |
+| 知乎 | 网页推荐位广告 | 返回空对象 {} | `api.zhihu.com/distribute/rhea/qa_ad_card/h5/recommendation?` |
+| 知乎 | 网页热门推荐广告 | 断开连接 | `www.zhihu.com/api/v4/hot_recommendation` |
+| 知乎 | 网页 MCN 推广链接卡 | 断开连接 | `www.zhihu.com/api/v4/mcn/v2/linkcards?` |
+| 知乎 | 网页相关阅读推广 | 断开连接 | `www.zhihu.com/api/v4/(answers\|questions)/\d+/related-readings` |
+| 知乎 | 专栏文章页底部推荐 | 断开连接 | `zhuanlan.zhihu.com/api/articles/\d+/recommendation` |
+
+### 2.4 哔哩哔哩（`rewrite/Bilibili.conf`）
 
 作用的 App：哔哩哔哩；6 条规则；解密 1 个域名。
 
@@ -146,7 +171,7 @@
 | 哔哩哔哩 | 顶部活动入口 | 脚本改写响应（`bilibili.ads.js`） | `app.bilibili.com/x/resource/top/activity` |
 | 哔哩哔哩 | 搜索页热搜与推广 | 脚本改写响应（`bilibili.ads.js`） | `app.bilibili.com/x/v2/search/square` |
 
-### 2.4 小红书（`rewrite/XiaoHongShu.conf`）
+### 2.5 小红书（`rewrite/XiaoHongShu.conf`）
 
 作用的 App：小红书；15 条规则；解密 1 个域名。
 
@@ -168,7 +193,7 @@
 | 小红书 | 青少年模式状态上报 | 返回空响应 | `[a-z]+.xiaohongshu.com/api/sns/v\d+/user/teenager/status` |
 | 小红书 | 首页引导弹窗 | 返回空响应 | `[a-z]+.xiaohongshu.com/api/sns/v\d+/guide/home_guide` |
 
-### 2.5 高德地图（`rewrite/Amap.conf`）
+### 2.6 高德地图（`rewrite/Amap.conf`）
 
 作用的 App：高德地图；8 条规则；解密 5 个域名。
 
@@ -183,7 +208,7 @@
 | 高德地图 | 首页左上角gif | 返回空图片 | `.*.amap.com/uploadimg/\w+.gif` |
 | 高德地图 | 左下天气 | 返回空对象 {} | `.*.amap.com/ws/valueadded/weather` |
 
-### 2.6 闲鱼（`rewrite/Goofish.conf`）
+### 2.7 闲鱼（`rewrite/Goofish.conf`）
 
 作用的 App：闲鱼；14 条规则；解密 2 个域名。
 
@@ -204,7 +229,7 @@
 | 闲鱼 | 商品底部推荐商品信息流AD | 删除 / 改写 JSON 字段 | `(g-)?acs.m.goofish.com/gw/mtop.taobao.idle.item.recommend` |
 | 闲鱼 | AMDC处理 | 脚本改写响应（`amdc.js`） | `^http://[a-zA-Z0-9_-]+(.[a-zA-Z0-9_-]+){1,4}(:\d+)?/amdc/mobileDispatc` |
 
-### 2.7 脉脉（`rewrite/Maimai.conf`）
+### 2.8 脉脉（`rewrite/Maimai.conf`）
 
 作用的 App：脉脉；5 条规则；解密 2 个域名。
 
@@ -237,6 +262,9 @@
 | `118.89.204.198` | 知乎（广告服务器 IP） | 知乎 |
 | `103.41.167.237` | 知乎（广告服务器 IP） | 知乎 |
 | `2402:4e00:1200:ed00:0:9089:6dac:96b6` | 知乎（广告服务器 IPv6） | 知乎 |
+| `api.zhihu.com` | 知乎（接口） | 知乎补充 |
+| `www.zhihu.com` | 知乎（网页接口） | 知乎补充 |
+| `zhuanlan.zhihu.com` | 知乎（专栏文章页） | 知乎补充 |
 | `app.bilibili.com` | 哔哩哔哩 | 哔哩哔哩 |
 | `*.xiaohongshu.com` | 小红书 | 小红书 |
 | `m5.amap.com` | 高德地图 | 高德地图 |

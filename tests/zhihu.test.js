@@ -21,8 +21,12 @@ const ROOT = path.resolve(__dirname, '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 
 // ---------------------------------------------------------------- 1. 规则匹配
-const conf = read('rewrite/Zhihu.conf');
-const hostnames = conf.match(/^hostname = (.*)$/m)[1].split(',').map((s) => s.trim());
+// 两个知乎规则文件按 profile 里的顺序合并：Zhihu.conf 在前、ZhihuExtra.conf 在后，
+// 与 QX 对远程重写「先列出的先生效」一致。
+const conf = read('rewrite/Zhihu.conf') + '\n' + read('rewrite/ZhihuExtra.conf');
+const hostnames = [...new Set(
+  conf.match(/^hostname = (.*)$/gm).flatMap((l) => l.split('=')[1].split(',').map((s) => s.trim()))
+)];
 const rules = conf.split('\n')
   .filter((l) => l.includes(' url ') && !l.startsWith('#'))
   .map((l) => {
@@ -53,7 +57,23 @@ const BLOCK = [
   ['浮层广告',           'https://api.zhihu.com/commercial_api/app_float_layer',                /^reject/],
   ['广告样式服务',       'https://api.zhihu.com/ad-style-service/request',                      /^reject/],
   ['热榜',               'https://api.zhihu.com/v2/topstory/hot-lists/total?limit=50',          /^script/, 'zhihu.ads.js'],
-  ['问题回答列表',       'https://api.zhihu.com/questions/123456/feeds?limit=5',                /^script/, 'zhihu.ads.js'],
+  ['热榜排行榜（无 v2）','https://api.zhihu.com/topstory/hot-lists/total',                      /^script/, 'zhihu.fmz.js'],
+  ['热榜大家都在看',     'https://api.zhihu.com/v2/topstory/hot-lists/everyone-seeing?x=1',     /^script/, 'zhihu.ads.js'],
+  ['关注页为您推荐',     'https://api.zhihu.com/moments_v3?limit=10',                           /^script/, 'zhihu.fmz.js'],
+  ['回答页信息流 BFF',   'https://api.zhihu.com/next-bff?offset=5',                             /^script/, 'zhihu.fmz.js'],
+  ['首页二级标签',       'https://api.zhihu.com/feed/render/tab/config?x=1',                    /^script/, 'zhihu.fmz.js'],
+  ['问题页回答列表',     'https://api.zhihu.com/questions/123456/feeds?limit=5',                /^script/, 'zhihu.ads.js'],
+  ['问题页 include',     'https://api.zhihu.com/questions/123456?include=answers',              /^script/, 'zhihu.fmz.js'],
+  ['评论区顶部广告',     'https://api.zhihu.com/comment_v5/answers/123/list-headers',           /^reject/],
+  ['相关推荐（回答页）', 'https://api.zhihu.com/prague/related_suggestion_native/feed?x=1',     /^reject/],
+  ['会员页弹窗',         'https://api.zhihu.com/bazaar/float_window',                           /^reject/],
+  ['会员页运营弹窗',     'https://api.zhihu.com/market/popovers_v2',                            /^reject/],
+  ['搜索页相关搜索',     'https://www.zhihu.com/api/v4/search/related_queries/article/123',    /^reject/],
+  ['网页推荐位广告',     'https://api.zhihu.com/distribute/rhea/qa_ad_card/h5/recommendation?x=1', /^reject/],
+  ['网页热门推荐',       'https://www.zhihu.com/api/v4/hot_recommendation',                    /^reject/],
+  ['网页 MCN 链接卡',    'https://www.zhihu.com/api/v4/mcn/v2/linkcards?x=1',                  /^reject/],
+  ['网页相关阅读',       'https://www.zhihu.com/api/v4/questions/123/related-readings',        /^reject/],
+  ['专栏底部推荐',       'https://zhuanlan.zhihu.com/api/articles/123/recommendation',         /^reject/],
   ['问题回答列表 v4',    'https://api.zhihu.com/v4/questions/123456/feeds?limit=5',             /^script/, 'zhihu.ads.js'],
   ['回答页信息流',       'https://api.zhihu.com/next-data?id=1',                                /^script/, 'zhihu.ads.js'],
   ['回答页翻页',         'https://api.zhihu.com/next-render?id=1',                              /^script/, 'zhihu.ads.js'],
@@ -82,6 +102,12 @@ const UNTOUCHED = [
   ['发表评论',       'https://api.zhihu.com/comment_v5/answers/123/root_comment'],
   ['私信',           'https://api.zhihu.com/im/conversations'],
   ['盐选会员页',     'https://api.zhihu.com/bazaar/vip_tab/modules'],
+  ['盐选会员页头部', 'https://api.zhihu.com/bazaar/vip_tab/header'],
+  ['我的页会员卡片', 'https://api.zhihu.com/unlimited/go/my_card'],
+  ['猜你想搜',       'https://api.zhihu.com/search/recommend_query/v2'],
+  ['ab 实验配置',    'https://api.zhihu.com/ab/api/v1/products/zhihu/platforms/ios/config'],
+  ['私信通道',       'https://mqtt.zhihu.com/mqtt'],
+  ['崩溃上报',       'https://crash2.zhihu.com/log'],
   ['盐值',           'https://api.zhihu.com/user-credit/basis'],
   ['专栏文章',       'https://zhuanlan.zhihu.com/p/123456'],
   ['图片',           'https://pic1.zhimg.com/v2-abc_r.jpg'],
@@ -144,6 +170,8 @@ const LAUNCH = '{"x":"{\\"img_play_duration\\":5000,\\"launch_timeout\\":300,\\"
 
 console.log('\n    已知且有意的差异（自写版没有这些行为）：');
 const KNOWN = [
+  ['热榜「合作推广」标记（原版不识别，自写版额外过滤）', 'https://api.zhihu.com/v2/topstory/hot-lists/everyone-seeing',
+   J({ data: { data: [{ id: 1, target: { metrics_area: { text: '合作推广' } } }] } })],
   ['按关键词过滤推荐（副业/赚钱…）', 'https://api.zhihu.com/topstory/recommend?x=1',
    J({ data: [{ type: 'common_card', id: 1, common_card: { feed_content: { title: { panel_text: '副业赚钱' } } } }] })],
   ['改写「官方帐号消息」的已读状态', 'https://api.zhihu.com/notifications/v3/message',
