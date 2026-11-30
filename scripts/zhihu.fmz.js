@@ -18,13 +18,30 @@
 const url = $request.url;
 const raw = $response.body;
 
+// 带货 / 商品卡识别：「100+购买」「100+人已购买」「已售 100+」「立即购买」这类
+// 销量或下单标签。只检查短字符串（标签、脚注、按钮），不碰正文长文本。
+// 与 custom/zhihu.ads.js 保持同一份逻辑。
+const SALES_LABEL = /(?:\d+(?:\.\d+)?\+?\s*(?:万|千)?\s*(?:人|位)?\s*(?:已|正在)?\s*(?:购买|已购|下单|付款|抢购|加购)|(?:已售|销量|月销|售出)\s*[:：]?\s*\d+|(?:立即|马上|去)\s*(?:购买|抢购|下单))/;
+
+function hasSalesLabel(value, depth) {
+  if (typeof value === 'string') return value.length <= 24 && SALES_LABEL.test(value);
+  if (!value || typeof value !== 'object' || depth > 8) return false;
+  for (const k in value) {
+    if (!Object.prototype.hasOwnProperty.call(value, k)) continue;
+    if (hasSalesLabel(value[k], depth + 1)) return true;
+  }
+  return false;
+}
+
 function handle(body) {
   const obj = JSON.parse(body);
 
   if (url.includes('/moments_v3')) {
     // 关注页：去掉标题带「为您推荐」的推广卡片
     if (Array.isArray(obj.data)) {
-      obj.data = obj.data.filter((i) => !(i && i.title && i.title.includes('为您推荐')));
+      obj.data = obj.data.filter(
+        (i) => !(i && i.title && i.title.includes('为您推荐')) && !hasSalesLabel(i, 0)
+      );
     }
   } else if (url.includes('/next-bff')) {
     // 回答页信息流（BFF 接口）：去掉广告卡片和推荐引导
@@ -35,7 +52,7 @@ function handle(body) {
           (o.type && o.type.includes('ad')) ||
           (o.resource_type && o.resource_type.includes('ad')) ||
           (o.next_guide && o.next_guide.title && o.next_guide.title.includes('推荐'))
-        );
+        ) && !hasSalesLabel(i, 0);
       });
     }
   } else if (url.includes('/questions/')) {
@@ -44,10 +61,13 @@ function handle(body) {
     delete obj.ad_info;
     delete obj.query_info;
     if (obj.data && typeof obj.data === 'object' && !Array.isArray(obj.data)) delete obj.data.ad_info;
+    if (Array.isArray(obj.data)) obj.data = obj.data.filter((i) => !hasSalesLabel(i, 0));
   } else if (url.includes('/topstory/hot-lists/total')) {
     // 热榜排行榜：去掉「品牌甄选」（带 ad 字段的条目）
     if (Array.isArray(obj.data)) {
-      obj.data = obj.data.filter((i) => !Object.prototype.hasOwnProperty.call(i || {}, 'ad'));
+      obj.data = obj.data.filter(
+        (i) => !Object.prototype.hasOwnProperty.call(i || {}, 'ad') && !hasSalesLabel(i, 0)
+      );
     }
   } else if (url.includes('/feed/render/tab/config')) {
     // 首页二级标签：只留推荐类标签（去掉直播等运营标签）

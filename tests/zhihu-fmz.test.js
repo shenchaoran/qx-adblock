@@ -141,6 +141,29 @@ for (const [name, url, body] of [
         `原版剩 ${JSON.parse(a).data.length} 条，自写剩 ${JSON.parse(b).data.length} 条`);
 }
 
+// ---------------------------------------------------------------- 2b. 带货 / 商品卡
+// 与主脚本同一套销量短标签识别：见 custom/zhihu.fmz.js 的 hasSalesLabel。
+console.log('\n[2b] 带货卡：短标签命中即整条删除（原版会保留）');
+for (const [name, u, body, key] of [
+  ['关注页',       'https://api.zhihu.com/moments_v3?limit=10',
+   J({ data: [{ id: 1, title: '正常动态' }, { id: 2, tag: '100+购买' }] }), (o) => o.data.length],
+  ['回答页 BFF',   'https://api.zhihu.com/next-bff?offset=5',
+   J({ data: [{ origin_data: { type: 'answer' } }, { origin_data: { type: 'answer' }, tag: '100+人已购买' }] }), (o) => o.data.length],
+  ['热榜排行榜',   'https://api.zhihu.com/topstory/hot-lists/total',
+   J({ data: [{ id: 1 }, { id: 2, common_card: { footline: { elements: [{ text: { panel_text: '100+购买' } }] } } }] }), (o) => o.data.length],
+  ['问题页回答列表', 'https://api.zhihu.com/questions/123456/answers?limit=5',
+   J({ data: [{ id: 1 }, { id: 2, sold: '已售 100+' }] }), (o) => o.data.length],
+]) {
+  const a = norm(run(original, u, body)), b = norm(run(mine, u, body));
+  check(`删除  ${name}`, key(JSON.parse(a)) === 2 && key(JSON.parse(b)) === 1,
+        `原版 ${key(JSON.parse(a))} 条 -> 自写 ${key(JSON.parse(b))} 条`);
+}
+{
+  const u = 'https://api.zhihu.com/moments_v3?limit=10';
+  const body = J({ data: [{ id: 1, content: '这是一段很长的正常动态，聊聊大家 100+购买 之后的真实使用体验与售后问题' }] });
+  check('保留  长文本里提到「100+购买」', JSON.parse(norm(run(mine, u, body))).data.length === 1);
+}
+
 // ---------------------------------------------------------------- 3. 容错（原版挂起、自写版放行）
 console.log('\n[3] 容错');
 for (const [name, url, body] of [

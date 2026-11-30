@@ -168,6 +168,57 @@ const LAUNCH = '{"x":"{\\"img_play_duration\\":5000,\\"launch_timeout\\":300,\\"
   check('一致  开屏 real_time_launch（对照上游 zhihu.ads.js）', c === d, c === d ? '' : `\n        上游: ${c}\n        自写: ${d}`);
 }
 
+// ---------------------------------------------------------------- 2b. 带货 / 商品卡
+// 用户实际看到的「100+购买」标签卡：不是 feed_advert，也没有 promotion_extra，
+// 上游原版不认；这里按卡片里的销量 / 下单短标签整条删掉。
+console.log('\n[2b] 带货卡：短标签命中即整条删除（原版会保留）');
+const SALES_CARDS = [
+  ['100+购买（脚注）',   { type: 'common_card', common_card: { footline: { elements: [{ text: { panel_text: '100+购买' } }] } } }],
+  ['100+人已购买',       { type: 'common_card', tag: '100+人已购买' }],
+  ['1万人下单',          { type: 'common_card', label: '1万人下单' }],
+  ['已售 100+',          { type: 'market_card', sold: '已售 100+' }],
+  ['销量：2000',         { type: 'market_card', desc: '销量：2000' }],
+  ['立即购买（按钮）',   { type: 'common_card', button: { text: '立即购买' } }],
+  ['深层嵌套标签',       { type: 'common_card', a: { b: { c: [{ d: { e: '100+购买' } }] } } }],
+];
+for (const [name, card] of SALES_CARDS) {
+  const body = J({ data: [{ type: 'answer', id: 1 }, Object.assign({ id: 2 }, card)] });
+  const a = norm(run(original, 'https://api.zhihu.com/topstory/recommend?x=1', body));
+  const b = norm(run(mine, 'https://api.zhihu.com/topstory/recommend?x=1', body));
+  check(`删除  ${name}`, JSON.parse(a).data.length === 2 && JSON.parse(b).data.length === 1,
+        `原版 ${JSON.parse(a).data.length} 条 -> 自写 ${JSON.parse(b).data.length} 条`);
+}
+console.log('\n    不误杀：正文长文本、普通短文本、纯数字');
+for (const [name, item] of [
+  ['回答正文里提到「100+购买」', { type: 'answer', id: 1, content: '这是一段很长的正常回答，聊聊大家 100+购买 之后的使用体验与售后问题' }],
+  ['标题里只有「买」',           { type: 'answer', id: 2, title: '买东西怎么挑' }],
+  ['普通字段',                   { type: 'answer', id: 3, author: { name: '张三' }, voteup_count: 100 }],
+]) {
+  const body = J({ data: [item] });
+  const b = norm(run(mine, 'https://api.zhihu.com/topstory/recommend?x=1', body));
+  check(`保留  ${name}`, JSON.parse(b).data.length === 1);
+}
+// 其他信息流接口也要生效
+for (const [name, u, body, key] of [
+  ['热榜',       'https://api.zhihu.com/v2/topstory/hot-lists/total',
+   J({ data: { data: [{ id: 1 }, { id: 2, tag: '100+购买' }] } }), (o) => o.data.data.length],
+  ['回答页信息流', 'https://api.zhihu.com/next-data?id=1',
+   J({ data: { data: [{ resource_type: 'normal', id: 1 }, { resource_type: 'normal', tag: '100+购买' }] } }), (o) => o.data.data.length],
+  ['回答页翻页',  'https://api.zhihu.com/next-render?id=1',
+   J({ data: [{ type: 'answer', id: 1 }, { type: 'answer', tag: '100+购买' }] }), (o) => o.data.length],
+]) {
+  const b = norm(run(mine, u, body));
+  check(`删除  ${name}`, key(JSON.parse(b)) === 1, `剩 ${key(JSON.parse(b))} 条`);
+}
+// 问题回答列表（feeds）：ad_info 替换照旧，带货卡额外删除
+{
+  const u = 'https://api.zhihu.com/questions/123456/feeds?limit=5';
+  const body = J({ data: [{ id: 1, ad_info: { x: 1 } }, { id: 2, tag: '100+购买' }], paging: {} });
+  const a = norm(run(original, u, body)), b = norm(run(mine, u, body));
+  check('删除  问题回答列表（feeds）', JSON.parse(a).data.length === 2 && JSON.parse(b).data.length === 1);
+  check('保留  ad_info 替换（ad_info_removed）', b.includes('ad_info_removed'));
+}
+
 console.log('\n    已知且有意的差异（自写版没有这些行为）：');
 const KNOWN = [
   ['热榜「合作推广」标记（原版不识别，自写版额外过滤）', 'https://api.zhihu.com/v2/topstory/hot-lists/everyone-seeing',
