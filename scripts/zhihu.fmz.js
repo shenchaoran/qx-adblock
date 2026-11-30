@@ -21,7 +21,7 @@ const raw = $response.body;
 // 带货 / 商品卡识别：「100+购买」「100+人已购买」「已售 100+」「立即购买」这类
 // 销量或下单标签。只检查短字符串（标签、脚注、按钮），不碰正文长文本。
 // 与 custom/zhihu.ads.js 保持同一份逻辑。
-const SALES_LABEL = /(?:\d+(?:\.\d+)?\+?\s*(?:万|千)?\s*(?:人|位)?\s*(?:已|正在)?\s*(?:购买|已购|下单|付款|抢购|加购)|(?:已售|销量|月销|售出)\s*[:：]?\s*\d+|(?:立即|马上|去)\s*(?:购买|抢购|下单))/;
+const SALES_LABEL = /(?:\d+(?:\.\d+)?\+?\s*(?:万|千)?\s*(?:人|位)?\s*(?:已|正在)?\s*(?:购买|已购|购|下单|付款|抢购|加购)|(?:已售|销量|月销|售出)\s*[:：]?\s*\d+|(?:立即|马上|去)\s*(?:购买|抢购|下单))/;
 
 function hasSalesLabel(value, depth) {
   if (typeof value === 'string') return value.length <= 24 && SALES_LABEL.test(value);

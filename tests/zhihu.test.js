@@ -175,6 +175,7 @@ console.log('\n[2b] 带货卡：短标签命中即整条删除（原版会保留
 const SALES_CARDS = [
   ['100+购买（脚注）',   { type: 'common_card', common_card: { footline: { elements: [{ text: { panel_text: '100+购买' } }] } } }],
   ['100+人已购买',       { type: 'common_card', tag: '100+人已购买' }],
+  ['100+人已购',         { type: 'common_card', tag: '100+人已购' }],
   ['1万人下单',          { type: 'common_card', label: '1万人下单' }],
   ['已售 100+',          { type: 'market_card', sold: '已售 100+' }],
   ['销量：2000',         { type: 'market_card', desc: '销量：2000' }],
