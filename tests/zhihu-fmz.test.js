@@ -153,6 +153,16 @@ for (const [name, u, body, key] of [
    J({ data: [{ id: 1 }, { id: 2, common_card: { footline: { elements: [{ text: { panel_text: '100+购买' } }] } } }] }), (o) => o.data.length],
   ['问题页回答列表', 'https://api.zhihu.com/questions/123456/answers?limit=5',
    J({ data: [{ id: 1 }, { id: 2, sold: '已售 100+' }] }), (o) => o.data.length],
+  ['关注页 100+进店', 'https://api.zhihu.com/moments_v3?limit=10',
+   J({ data: [{ id: 1 }, { id: 2, tag: '100+进店' }] }), (o) => o.data.length],
+  ['BFF 1万人进店',  'https://api.zhihu.com/next-bff?offset=5',
+   J({ data: [{ origin_data: { type: 'answer' } }, { origin_data: { type: 'answer' }, tag: '1万人进店' }] }), (o) => o.data.length],
+  ['热榜 立即进店',  'https://api.zhihu.com/topstory/hot-lists/total',
+   J({ data: [{ id: 1 }, { id: 2, button: { text: '立即进店' } }] }), (o) => o.data.length],
+  ['问题页 1000+人已进店', 'https://api.zhihu.com/questions/123456/answers?limit=5',
+   J({ data: [{ id: 1 }, { id: 2, tag: '1000+人已进店' }] }), (o) => o.data.length],
+  ['问题页 进店逛逛', 'https://api.zhihu.com/questions/123456/answers?limit=5',
+   J({ data: [{ id: 1 }, { id: 2, tag: '进店逛逛' }] }), (o) => o.data.length],
 ]) {
   const a = norm(run(original, u, body)), b = norm(run(mine, u, body));
   check(`删除  ${name}`, key(JSON.parse(a)) === 2 && key(JSON.parse(b)) === 1,
@@ -162,6 +172,10 @@ for (const [name, u, body, key] of [
   const u = 'https://api.zhihu.com/moments_v3?limit=10';
   const body = J({ data: [{ id: 1, content: '这是一段很长的正常动态，聊聊大家 100+购买 之后的真实使用体验与售后问题' }] });
   check('保留  长文本里提到「100+购买」', JSON.parse(norm(run(mine, u, body))).data.length === 1);
+  const body2 = J({ data: [{ id: 1, content: '这是一段很长的正常动态，聊聊大家 100+进店 之后的真实体验与售后问题' }] });
+  check('保留  长文本里提到「100+进店」', JSON.parse(norm(run(mine, u, body2))).data.length === 1);
+  const body3 = J({ data: [{ id: 1, title: '别进店，先看看评价' }] });
+  check('保留  短文本「别进店」', JSON.parse(norm(run(mine, u, body3))).data.length === 1);
 }
 
 // ---------------------------------------------------------------- 3. 容错（原版挂起、自写版放行）

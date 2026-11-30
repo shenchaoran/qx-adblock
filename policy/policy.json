@@ -5,10 +5,10 @@
     "gh:ddgksf2013/Scripts:amdc.js": {"action": "keep", "note": "可读；只读 User-Agent，用于让阿里系 App 的 httpdns 调度失效"},
     "gh:ddgksf2013/Scripts:dict.js": {"action": "keep", "note": "可读；返回空对象 {}"},
     "gh:fmz200/wool_scripts:Scripts/maimai/maimai_ads.js": {"action": "replace", "with": "maimai.ads.js", "note": "原版可读未混淆，只读 URL 和响应体、无网络与存储；但没有异常保护（非 JSON 时抛异常、请求挂起）且写死接口版本。改写为带容错、版本无关的可读版，与原版逐项对比一致（tests/maimai.test.js）"},
-    "gh:fmz200/wool_scripts:Scripts/zhihu/zhihu.js": {"action": "replace", "with": "zhihu.fmz.js", "note": "原版可读未混淆，只读 URL 和响应体；但没有异常保护（market_card 分支引用未定义变量会抛异常、请求挂起）且会连带过滤付费内容。改写为带容错的可读版，只保留被收录规则路由的分支、不过滤付费内容，并按销量短标签删带货卡（tests/zhihu-fmz.test.js）"},
+    "gh:fmz200/wool_scripts:Scripts/zhihu/zhihu.js": {"action": "replace", "with": "zhihu.fmz.js", "note": "原版可读未混淆，只读 URL 和响应体；但没有异常保护（market_card 分支引用未定义变量会抛异常、请求挂起）且会连带过滤付费内容。改写为带容错的可读版，只保留被收录规则路由的分支、不过滤付费内容，并按销量 / 进店短标签（数字动态）删带货卡（tests/zhihu-fmz.test.js）"},
     "site:scripts/bilibili.ads.js":  {"action": "replace", "with": "bilibili.ads.js",    "note": "原版压缩未混淆，15 个分支；本仓库只路由其中 5 类请求，改写为只含这 5 个分支的可读版，与原版逐项对比一致（tests/bilibili.test.js）"},
 
-    "site:scripts/zhihu.ads.js":   {"action": "replace", "with": "zhihu.ads.js",       "note": "商业混淆器加密；解码后发现含伪装会员、伪造盐值、注入 TG 链接，改用自写可读版，并按销量短标签删 feeds 里的带货卡"},
+    "site:scripts/zhihu.ads.js":   {"action": "replace", "with": "zhihu.ads.js",       "note": "商业混淆器加密；解码后发现含伪装会员、伪造盐值、注入 TG 链接，改用自写可读版，并按销量 / 进店短标签（数字动态）删 feeds 里的带货卡"},
     "site:scripts/redbook.ads.js": {"action": "replace", "with": "xiaohongshu.ads.js", "note": "商业混淆器加密，内置 $task.fetch/$httpClient 网络库并读写持久化存储；改用自写可读版"},
 
     "gh:ddgksf2013/Scripts:amap.js": {"action": "drop", "note": "混淆，无法审计；高德只保留声明式的 reject 规则"}

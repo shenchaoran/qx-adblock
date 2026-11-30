@@ -181,6 +181,13 @@ const SALES_CARDS = [
   ['销量：2000',         { type: 'market_card', desc: '销量：2000' }],
   ['立即购买（按钮）',   { type: 'common_card', button: { text: '立即购买' } }],
   ['深层嵌套标签',       { type: 'common_card', a: { b: { c: [{ d: { e: '100+购买' } }] } } }],
+  ['100+进店',           { type: 'common_card', tag: '100+进店' }],
+  ['1万人进店',          { type: 'common_card', tag: '1万人进店' }],
+  ['1000+人已进店',      { type: 'common_card', tag: '1000+人已进店' }],
+  ['2.3万人进店',        { type: 'common_card', tag: '2.3万人进店' }],
+  ['37+位进店',          { type: 'common_card', tag: '37+位进店' }],
+  ['立即进店（按钮）',   { type: 'common_card', button: { text: '立即进店' } }],
+  ['进店逛逛（无数字）', { type: 'common_card', button: { text: '进店逛逛' } }],
 ];
 for (const [name, card] of SALES_CARDS) {
   const body = J({ data: [{ type: 'answer', id: 1 }, Object.assign({ id: 2 }, card)] });
@@ -192,8 +199,10 @@ for (const [name, card] of SALES_CARDS) {
 console.log('\n    不误杀：正文长文本、普通短文本、纯数字');
 for (const [name, item] of [
   ['回答正文里提到「100+购买」', { type: 'answer', id: 1, content: '这是一段很长的正常回答，聊聊大家 100+购买 之后的使用体验与售后问题' }],
-  ['标题里只有「买」',           { type: 'answer', id: 2, title: '买东西怎么挑' }],
-  ['普通字段',                   { type: 'answer', id: 3, author: { name: '张三' }, voteup_count: 100 }],
+  ['回答正文里提到「100+进店」', { type: 'answer', id: 2, content: '这是一段很长的正常回答，聊聊大家 100+进店 之后的使用体验与售后问题' }],
+  ['标题「别进店」',             { type: 'answer', id: 3, title: '别进店，先看看评价' }],
+  ['标题里只有「买」',           { type: 'answer', id: 4, title: '买东西怎么挑' }],
+  ['普通字段',                   { type: 'answer', id: 5, author: { name: '张三' }, voteup_count: 100 }],
 ]) {
   const body = J({ data: [item] });
   const b = norm(run(mine, 'https://api.zhihu.com/topstory/recommend?x=1', body));
