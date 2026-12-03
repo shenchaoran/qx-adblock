@@ -499,7 +499,12 @@ def cmd_rewrites(args):
             head = "：".join(x for x in (app, note) if x)
             if skey:
                 tail = line.split()[-1]
-                line = line[: len(line) - len(tail)] + cdn_url(args.asset_ref, "scripts/" + script_output_name(skey))
+                sname = script_output_name(skey)
+                # 链接末尾带脚本内容哈希：跟随分支时 jsDelivr 会缓存 7 天、QX 也会缓存脚本，
+                # 脚本一变链接就变，客户端和 CDN 都必须重新下载，不用等缓存过期或手动 purge
+                spath = ROOT / "scripts" / sname
+                ver = hashlib.sha256(spath.read_bytes()).hexdigest()[:8] if spath.exists() else ""
+                line = line[: len(line) - len(tail)] + cdn_url(args.asset_ref, "scripts/" + sname) + (f"?v={ver}" if ver else "")
             if head:
                 body.append(f"# > {head}")
             body.append(line)

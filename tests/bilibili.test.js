@@ -29,7 +29,7 @@ const hostnames = conf.match(/^hostname = (.*)$/m)[1].split(',').map((s) => s.tr
 const rules = conf.split('\n').filter((l) => l.includes(' url ') && !l.startsWith('#')).map((l) => {
   const i = l.indexOf(' url ');
   const rest = l.slice(i + 5).trim().split(/\s+/);
-  return { re: new RegExp(l.slice(0, i).trim()), action: rest[0], script: (rest[1] || '').split('/').pop() };
+  return { re: new RegExp(l.slice(0, i).trim()), action: rest[0], script: (rest[1] || '').split('/').pop().split('?')[0] };
 });
 const firstHit = (u) => rules.find((r) => r.re.test(u));
 const hostOk = (u) => hostnames.includes(new URL(u).hostname);

@@ -34,7 +34,7 @@ const toRules = (text) => text.split('\n')
   .map((l) => {
     const i = l.indexOf(' url ');
     const rest = l.slice(i + 5).trim().split(/\s+/);
-    return { re: new RegExp(l.slice(0, i).trim()), action: rest[0], script: (rest[1] || '').split('/').pop() };
+    return { re: new RegExp(l.slice(0, i).trim()), action: rest[0], script: (rest[1] || '').split('/').pop().split('?')[0] };
   });
 const rules = toRules(conf);
 const mainRules = toRules(main);

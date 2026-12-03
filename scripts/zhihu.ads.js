@@ -15,20 +15,88 @@
 const url = $request.url;
 const raw = $response.body;
 
-// 带货 / 商品卡：卡片里会带「100+购买」「100+进店」「100+人已购买」「已售 100+」
-// 「立即购买 / 立即进店」这类销量、进店或下单标签，前面的数字是动态的人数。
-// 只检查短字符串（标签、脚注、按钮），不碰正文长文本，
-// 避免把讨论购物、提到这些词的正常回答误删。与 custom/zhihu.fmz.js 保持同一份逻辑。
-const SALES_LABEL = /(?:\d+(?:\.\d+)?\+?\s*(?:万|千)?\s*(?:人|位)?\s*(?:已|正在)?\s*(?:购买|已购|购|下单|付款|抢购|加购|进店)|(?:已售|销量|月销|售出)\s*[:：]?\s*\d+|(?:立即|马上|去)\s*(?:购买|抢购|下单|进店)|^\s*进店)/;
+// 带货 / 商品卡识别（两个知乎脚本共用同一份逻辑，改动时请同步 custom/zhihu.ads.js 与 custom/zhihu.fmz.js）。
+// 目标是 feeds 卡片上的销量、进店、下单角标：「100+购买」「1.2万人进店」「已售 100+」「立即购买」等，
+// 前面的数字是动态的。识别方式：
+//   1. 只检查短字符串（≤24 字：角标、脚注、按钮），不碰正文长文本；
+//   2. 先去掉 HTML 标签、零宽字符、空白，并把全角数字和「＋」转成半角；
+//   3. 整串必须「像一个角标」：数字紧接动词，前后只允许很短的修饰，避免误删标题；
+//   4. 角标被拆成「数字」「文案」多个字段时，把同一容器里的几个短字段拼起来再判断；
+//   5. 字符串里嵌套的 JSON（长串、以 { 或 [ 开头）会解析后继续检查。
+const SALES_NUM = '\\d[\\d,.]*\\+?[万千亿wWkK]?\\+?';
+const SALES_VERB = '(?:购买|已购|购|下单|付款|抢购|加购|进店|入店|逛店)';
+const SALES_TAIL = '(?:了|过)?[>›»→]?';
+const SALES_LABEL = new RegExp(
+  '^[^。！？]{0,6}?' + SALES_NUM + '(?:人|位|次|个)?(?:已|正在|都在)?' + SALES_VERB + SALES_TAIL + '$' +
+  '|^[^。！？]{0,4}(?:已售|销量|月销|售出|已拍|已抢)[:：]?\\d[\\d,.]*[+万千亿wWkK]*(?:件|单|份|个)?$' +
+  '|^(?:立即|马上|去|点击|前往)(?:购买|抢购|下单|进店)[>›»→]?$' +
+  '|^(?:进店|入店).{0,4}$'
+);
+// 没匹配上、但看起来像销量角标的短串，只写进 QX 日志，方便排查漏网的写法
+const SALES_NEAR = /购买|已购|下单|进店|入店|已售|销量|月销/;
+const SALES_HITS = [];
+const SALES_MISS = [];
+
+function normLabel(s) {
+  return s
+    .replace(/<[^>]*>/g, '')
+    .replace(/[\u200b-\u200d\u2060\ufeff]/g, '')
+    .replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
+    .replace(/＋/g, '+')
+    .replace(/\s+/g, '');
+}
+
+function isSalesText(s) {
+  const t = normLabel(s);
+  if (SALES_LABEL.test(t)) {
+    if (SALES_HITS.length < 8 && SALES_HITS.indexOf(t) < 0) SALES_HITS.push(t);
+    return true;
+  }
+  if (SALES_NEAR.test(t) && SALES_MISS.length < 8 && SALES_MISS.indexOf(t) < 0) SALES_MISS.push(t);
+  return false;
+}
+
+// 收集容器里的叶子短字段（字符串和数字），超过 4 个、任何一个超过 12 字、嵌套过深都放弃
+function collectLeaves(v, depth, out) {
+  if (typeof v === 'string') {
+    if (v.length > 12) return false;
+    out.push(v);
+    return out.length <= 4;
+  }
+  if (typeof v === 'number') {
+    out.push(String(v));
+    return out.length <= 4;
+  }
+  if (!v || typeof v !== 'object' || depth > 4) return v == null || typeof v === 'boolean';
+  for (const k in v) {
+    if (!Object.prototype.hasOwnProperty.call(v, k)) continue;
+    if (!collectLeaves(v[k], depth + 1, out)) return false;
+  }
+  return true;
+}
 
 function hasSalesLabel(value, depth) {
-  if (typeof value === 'string') return value.length <= 24 && SALES_LABEL.test(value);
-  if (!value || typeof value !== 'object' || depth > 8) return false;
+  if (typeof value === 'string') {
+    if (value.length <= 24) return isSalesText(value);
+    if (value.length <= 50000 && depth <= 24 && /^\s*[\[{]/.test(value)) {
+      try { return hasSalesLabel(JSON.parse(value), depth + 1); } catch (e) { return false; }
+    }
+    return false;
+  }
+  if (!value || typeof value !== 'object' || depth > 24) return false;
+  const leaves = [];
+  if (depth > 0 && collectLeaves(value, 0, leaves) && leaves.length >= 2 && isSalesText(leaves.join(''))) return true;
   for (const k in value) {
     if (!Object.prototype.hasOwnProperty.call(value, k)) continue;
     if (hasSalesLabel(value[k], depth + 1)) return true;
   }
   return false;
+}
+
+function logSales() {
+  if (SALES_HITS.length || SALES_MISS.length) {
+    console.log('[知乎带货卡] 命中: ' + JSON.stringify(SALES_HITS) + ' 疑似漏网: ' + JSON.stringify(SALES_MISS) + ' url=' + url);
+  }
 }
 
 function isAdItem(item) {
@@ -113,6 +181,7 @@ function handle(body) {
 
 try {
   const out = raw ? handle(raw) : null;
+  logSales();
   $done(out == null ? {} : { body: out });
 } catch (e) {
   $done({});
