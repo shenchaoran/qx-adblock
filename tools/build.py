@@ -124,6 +124,13 @@ def cdn_url(ref, path):
     return f"https://cdn.jsdelivr.net/gh/{repo}@{ref}/{path}"
 
 
+def versioned_url(ref, path):
+    """cdn_url + ?v=<文件内容哈希>。文件一变链接就变，绕开 jsDelivr（分支链接最长缓存 7 天）和 QX 的缓存。"""
+    f = ROOT / path
+    ver = hashlib.sha256(f.read_bytes()).hexdigest()[:8] if f.exists() else ""
+    return cdn_url(ref, path) + (f"?v={ver}" if ver else "")
+
+
 # ---------------------------------------------------------------- 匹配工具
 
 def deny_hit_host(host):
@@ -499,12 +506,8 @@ def cmd_rewrites(args):
             head = "：".join(x for x in (app, note) if x)
             if skey:
                 tail = line.split()[-1]
-                sname = script_output_name(skey)
-                # 链接末尾带脚本内容哈希：跟随分支时 jsDelivr 会缓存 7 天、QX 也会缓存脚本，
-                # 脚本一变链接就变，客户端和 CDN 都必须重新下载，不用等缓存过期或手动 purge
-                spath = ROOT / "scripts" / sname
-                ver = hashlib.sha256(spath.read_bytes()).hexdigest()[:8] if spath.exists() else ""
-                line = line[: len(line) - len(tail)] + cdn_url(args.asset_ref, "scripts/" + sname) + (f"?v={ver}" if ver else "")
+                # 链接末尾带脚本内容哈希：脚本一变链接就变，客户端和 CDN 都必须重新下载
+                line = line[: len(line) - len(tail)] + versioned_url(args.asset_ref, "scripts/" + script_output_name(skey))
             if head:
                 body.append(f"# > {head}")
             body.append(line)
@@ -550,16 +553,16 @@ def cmd_profile(args):
     entries = [(
         "direct",
         [f"# 重写文件附带的直连域名，共 {list_count('RewriteAllow')} 条，涉及：{list_apps('RewriteAllow')}"],
-        f"{cdn_url(a, 'filter/RewriteAllow.list')}, tag=重写附带直连, force-policy=direct, update-interval={UPD}, opt-parser=false, enabled=true")]
+        f"{versioned_url(a, 'filter/RewriteAllow.list')}, tag=重写附带直连, force-policy=direct, update-interval={UPD}, opt-parser=false, enabled=true")]
     for src in SOURCES["filters"]:
         entries.append((src["policy"],
                         [f"# {src['tag']}：{src.get('desc', '')}（{list_count(src['id'])} 条，{src['policy']}）"],
-                        f"{cdn_url(a, 'filter/' + src['id'] + '.list')}, tag={src['tag']}, force-policy={src['policy']}, "
+                        f"{versioned_url(a, 'filter/' + src['id'] + '.list')}, tag={src['tag']}, force-policy={src['policy']}, "
                         f"update-interval={UPD}, opt-parser=false, enabled=true"))
     entries.append((
         "reject",
         [f"# 重写文件附带的拦截域名，共 {list_count('RewriteBlock')} 条，涉及：{list_apps('RewriteBlock')}"],
-        f"{cdn_url(a, 'filter/RewriteBlock.list')}, tag=重写附带拦截, force-policy=reject, update-interval={UPD}, opt-parser=false, enabled=true"))
+        f"{versioned_url(a, 'filter/RewriteBlock.list')}, tag=重写附带拦截, force-policy=reject, update-interval={UPD}, opt-parser=false, enabled=true"))
     entries.sort(key=lambda e: 0 if e[0] == "direct" else 1)     # 直连类必须排在拦截类之前
     filters = []
     for _pol, comments, line in entries:
@@ -570,7 +573,7 @@ def cmd_profile(args):
         rules, hosts, _, _st = parse_rewrite(s)
         apps = "、".join(dict.fromkeys(x for _, _, _, x in rules if x))
         rewrites.append(f"# {s['tag']}：{apps}；{len(rules)} 条规则，解密 {len(hosts)} 个域名")
-        rewrites.append(f"{cdn_url(r, 'rewrite/' + s['id'] + '.conf')}, tag={s['tag']}, update-interval={UPD}, opt-parser=false, enabled=true")
+        rewrites.append(f"{versioned_url(r, 'rewrite/' + s['id'] + '.conf')}, tag={s['tag']}, update-interval={UPD}, opt-parser=false, enabled=true")
 
     deny = []
     for p in DENY:
