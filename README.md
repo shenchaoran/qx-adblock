@@ -61,7 +61,7 @@ curl https://purge.jsdelivr.net/gh/shenchaoran/qx-adblock@main/QuantumultX.conf
 # 重写、脚本、分流列表同理，把路径换成对应文件；然后在 QX 里手动更新资源
 ```
 
-**脚本链接带内容哈希**：`rewrite/*.conf` 里每个脚本链接末尾是 `?v=<脚本内容哈希>`。jsDelivr 对分支链接的响应带 7 天浏览器缓存，QX 也会缓存脚本；脚本一改链接就变，客户端和 CDN 都必须重新下载，不用等缓存过期，也不用手动 purge 脚本。
+**资源链接带内容哈希**：`QuantumultX.conf` 里的重写、分流链接和 `rewrite/*.conf` 里的脚本链接，末尾都是 `?v=<文件内容哈希>`。文件一改链接就变，手机端（QX、系统网络层，jsDelivr 分支链接响应带 7 天浏览器缓存）必须重新下载，不会继续用旧文件。注意 jsDelivr 自己会忽略 `?v=`，它的 CDN 缓存（最长约 12 小时）仍需 purge；`tools/release.sh` 结束时打印的 purge 命令把路径换成改动过的文件即可。
 
 GitHub raw 在不走代理时经常连不上，所以默认用 jsDelivr；想换，把 `sources.json` 里的 `cdn` 改成 `raw`。
 

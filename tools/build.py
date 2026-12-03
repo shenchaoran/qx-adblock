@@ -125,7 +125,7 @@ def cdn_url(ref, path):
 
 
 def versioned_url(ref, path):
-    """cdn_url + ?v=<文件内容哈希>。文件一变链接就变，绕开 jsDelivr（分支链接最长缓存 7 天）和 QX 的缓存。"""
+    """cdn_url + ?v=<文件内容哈希>。文件一变链接就变，绕开手机端缓存（jsDelivr 分支链接带 7 天浏览器缓存）。jsDelivr 自己忽略 ?v=，CDN 缓存仍需 purge。"""
     f = ROOT / path
     ver = hashlib.sha256(f.read_bytes()).hexdigest()[:8] if f.exists() else ""
     return cdn_url(ref, path) + (f"?v={ver}" if ver else "")
@@ -506,7 +506,7 @@ def cmd_rewrites(args):
             head = "：".join(x for x in (app, note) if x)
             if skey:
                 tail = line.split()[-1]
-                # 链接末尾带脚本内容哈希：脚本一变链接就变，客户端和 CDN 都必须重新下载
+                # 链接末尾带脚本内容哈希：脚本一变链接就变，手机端必须重新下载
                 line = line[: len(line) - len(tail)] + versioned_url(args.asset_ref, "scripts/" + script_output_name(skey))
             if head:
                 body.append(f"# > {head}")
